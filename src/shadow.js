@@ -391,14 +391,19 @@
 				run(apply);
 			});
 			box.appendChild(b);
-			requestAnimationFrame(function () {
-				drawSample(c, p.none ? null : p.s, 24);
+			// redraw whenever the thumbnail gets its real size (also on panel resize)
+			new ResizeObserver(function () {
+				if (!c.clientWidth || !c.clientHeight) return;
+				// thumbnails only: a darker shadow so the presets are easy to tell apart
+				var t = null;
+				if (!p.none) { t = clone(p.s); t.transparency = Math.max(0, t.transparency - 40); }
+				drawSample(c, t, 24);
 				if (p.none) {      // strike-through for "No shadow"
 					var g = c.getContext("2d");
 					g.strokeStyle = "#d9534f"; g.lineWidth = 2 * (window.devicePixelRatio || 1);
 					g.beginPath(); g.moveTo(c.width * .3, c.height * .85); g.lineTo(c.width * .7, c.height * .15); g.stroke();
 				}
-			});
+			}).observe(c);
 		});
 	}
 
