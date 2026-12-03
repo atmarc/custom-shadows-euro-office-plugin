@@ -1,0 +1,22 @@
+{
+	"name": "Soft Shadow",
+	"guid": "asc.{F437B839-6A2F-4E7B-97B2-3D9CD00FDB2A}",
+	"version": "0.1.0",
+	"variations": [
+		{
+			"description": "PowerPoint-style soft (blurred) shadows for images, shapes and text boxes.",
+			"url": "index.html",
+			"icons": [ "resources/icon.png", "resources/icon@2x.png" ],
+			"isViewer": false,
+			"EditorsSupport": [ "slide" ],
+			"type": "panelRight",
+			"isVisual": true,
+			"isModal": false,
+			"isInsideMode": true,
+			"initDataType": "none",
+			"initData": "",
+			"buttons": [],
+			"size": [ 300, 600 ]
+		}
+	]
+}
