@@ -20,14 +20,16 @@
 	var MAX_SIDE_PX = 3000;
 
 	var DEFAULTS = { color: "#000000", transparency: 60, size: 100, blur: 6, angle: 45, distance: 4 };
+	// PowerPoint's "Outer" shadow gallery, in the same 3×3 order: each tile's shadow points
+	// away from the grid's centre; the middle one is centred (shadow on all sides).
+	function outer(title, angle, distance) {
+		return { title: title, s: { color: "#000000", transparency: 60, size: distance ? 100 : 102,
+			blur: distance ? 4 : 5, angle: angle, distance: distance } };
+	}
 	var PRESETS = [
-		{ title: "No shadow", none: true },
-		{ title: "Offset: bottom right", s: { color: "#000000", transparency: 60, size: 100, blur: 6, angle: 45, distance: 4 } },
-		{ title: "Offset: bottom", s: { color: "#000000", transparency: 60, size: 100, blur: 6, angle: 90, distance: 4 } },
-		{ title: "Soft lift", s: { color: "#000000", transparency: 70, size: 100, blur: 20, angle: 90, distance: 8 } },
-		{ title: "Floating", s: { color: "#000000", transparency: 75, size: 96, blur: 34, angle: 90, distance: 18 } },
-		{ title: "Glow around", s: { color: "#000000", transparency: 55, size: 102, blur: 14, angle: 0, distance: 0 } },
-		{ title: "Hard offset", s: { color: "#000000", transparency: 50, size: 100, blur: 0, angle: 45, distance: 4 } }
+		outer("Offset: bottom right", 45, 3),  outer("Offset: bottom", 90, 3), outer("Offset: bottom left", 135, 3),
+		outer("Offset: right", 0, 3),          outer("Offset: center", 0, 0),  outer("Offset: left", 180, 3),
+		outer("Offset: top right", 315, 3),    outer("Offset: top", 270, 3),   outer("Offset: top left", 225, 3)
 	];
 	var FIELDS = ["transparency", "size", "blur", "angle", "distance"];
 
@@ -79,41 +81,40 @@
 		return { canvas: cv, x: out.x, y: out.y, w: out.w, h: out.h };
 	}
 
-	// A sample "picture" for the preview and the preset buttons.
-	function sampleCard(wPx, hPx) {
+	// The sample tile used in the preset buttons: a rounded light-grey square.
+	function sampleTile(px) {
 		var c = document.createElement("canvas");
-		c.width = wPx; c.height = hPx;
-		var g = c.getContext("2d");
-		var grad = g.createLinearGradient(0, 0, wPx, hPx);
-		grad.addColorStop(0, "#7fb3d5"); grad.addColorStop(1, "#2e6f9e");
-		g.fillStyle = grad; g.fillRect(0, 0, wPx, hPx);
-		g.fillStyle = "rgba(255,255,255,.85)";
-		g.beginPath(); g.arc(wPx * .25, hPx * .32, Math.min(wPx, hPx) * .11, 0, Math.PI * 2); g.fill();
-		g.fillStyle = "#1f4e6e";
-		g.beginPath(); g.moveTo(0, hPx); g.lineTo(wPx * .42, hPx * .45); g.lineTo(wPx * .7, hPx * .78);
-		g.lineTo(wPx * .82, hPx * .6); g.lineTo(wPx, hPx * .85); g.lineTo(wPx, hPx); g.closePath(); g.fill();
+		c.width = c.height = px;
+		var g = c.getContext("2d"), r = px * 0.18, b = Math.max(1, px * 0.03);
+		g.beginPath();
+		g.moveTo(r, 0); g.arcTo(px, 0, px, px, r); g.arcTo(px, px, 0, px, r);
+		g.arcTo(0, px, 0, 0, r); g.arcTo(0, 0, px, 0, r); g.closePath();
+		var grad = g.createLinearGradient(0, 0, px, px);
+		grad.addColorStop(0, "#f4f4f4"); grad.addColorStop(1, "#bdbdbd");
+		g.fillStyle = grad; g.fill();
+		g.lineWidth = b; g.strokeStyle = "#7a7a7a"; g.stroke();
 		return c;
 	}
 
-	// Draws a sample card with the shadow into a canvas; cardMm is the card's size in mm.
-	function drawSample(canvas, s, cardMm) {
+	// Draws the sample tile with the shadow; tileMm is the tile's size in mm, which sets how
+	// large the shadow looks relative to it.
+	function drawSample(canvas, s, tileMm) {
 		var dpr = window.devicePixelRatio || 1;
-		var cssW = canvas.clientWidth || canvas.width, cssH = canvas.clientHeight || canvas.height;
-		canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+		canvas.width = Math.round(canvas.clientWidth * dpr);
+		canvas.height = Math.round(canvas.clientHeight * dpr);
 		var ctx = canvas.getContext("2d");
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-		// card takes about half the box, whichever side is tighter
-		var ppm = Math.min((canvas.width * 0.5) / cardMm, (canvas.height * 0.55) / (cardMm * 0.62));
-		var rect = { w: cardMm, h: cardMm * 0.62 };
+		var ppm = (Math.min(canvas.width, canvas.height) * 0.5) / tileMm;   // tile = half the box
+		var rect = { w: tileMm, h: tileMm };
 		rect.x = (canvas.width / ppm - rect.w) / 2;
 		rect.y = (canvas.height / ppm - rect.h) / 2;
-		var card = sampleCard(Math.round(rect.w * ppm), Math.round(rect.h * ppm));
+		var tile = sampleTile(Math.round(tileMm * ppm));
 		if (s) {
-			var sh = renderShadow(card, rect, s, ppm);
+			var sh = renderShadow(tile, rect, s, ppm);
 			ctx.drawImage(sh.canvas, sh.x * ppm, sh.y * ppm, sh.w * ppm, sh.h * ppm);
 		}
-		ctx.drawImage(card, rect.x * ppm, rect.y * ppm);
+		ctx.drawImage(tile, rect.x * ppm, rect.y * ppm);
 	}
 
 	function loadImage(url) {
@@ -196,7 +197,6 @@
 			}
 			out.items.push(item);
 		}
-		if (!out.items.length) out.error = "Select one or more images or shapes on the slide first.";
 		return out;
 	}
 
@@ -326,6 +326,7 @@
 		var s = clone(settings);
 		status("");
 		return inspect(false).then(function (items) {
+			if (!items.length) return null;            // nothing selected: do nothing
 			return Promise.all(items.map(function (it) {
 				return loadImage(it.png).then(function (img) {
 					var sh = renderShadow(img, it, s, SLIDE_PX_PER_MM);
@@ -337,10 +338,11 @@
 				});
 			}));
 		}).then(function (items) {
+			if (!items) return null;
 			window.Asc.scope = { items: items };
 			return call(cmdApply, true);
 		}).then(function (r) {
-			if (!r) throw new Error("The editor did not answer.");
+			if (!r) return;
 			var msg = "";
 			if (r.loose) msg += r.loose + " element(s) could not be grouped with the shadow (e.g. placeholders): move them together. ";
 			if (r.errors.length) msg += "Skipped: " + r.errors.join(", ") + ".";
@@ -351,7 +353,7 @@
 	function removeShadow() {
 		return inspect(true).then(function (items) {
 			var withShadow = items.filter(function (it) { return it.settings; });
-			if (!withShadow.length) { status("The selection has no shadow."); return null; }
+			if (!withShadow.length) return null;      // nothing selected, or no shadow to remove
 			window.Asc.scope = { items: withShadow.map(function (it) { return { id: it.id }; }), removeOnly: true };
 			return call(cmdApply, true);
 		}).then(function (r) {
@@ -374,7 +376,7 @@
 	function redraw() {}   // no preview any more; kept as a hook for the settings inputs
 
 	function markActive(btn) {
-		document.querySelectorAll("#presets button").forEach(function (el) { el.classList.toggle("active", el === btn); });
+		document.querySelectorAll("#presets button, #noshadow").forEach(function (el) { el.classList.toggle("active", el === btn); });
 	}
 
 	function buildPresets() {
@@ -386,7 +388,6 @@
 			b.appendChild(c);
 			b.addEventListener("click", function () {
 				markActive(b);
-				if (p.none) { run(removeShadow); return; }
 				setSettings(p.s);
 				run(apply);
 			});
@@ -394,16 +395,16 @@
 			// redraw whenever the thumbnail gets its real size (also on panel resize)
 			new ResizeObserver(function () {
 				if (!c.clientWidth || !c.clientHeight) return;
-				// thumbnails only: a darker shadow so the presets are easy to tell apart
-				var t = null;
-				if (!p.none) { t = clone(p.s); t.transparency = Math.max(0, t.transparency - 40); }
-				drawSample(c, t, 24);
-				if (p.none) {      // strike-through for "No shadow"
-					var g = c.getContext("2d");
-					g.strokeStyle = "#d9534f"; g.lineWidth = 2 * (window.devicePixelRatio || 1);
-					g.beginPath(); g.moveTo(c.width * .3, c.height * .85); g.lineTo(c.width * .7, c.height * .15); g.stroke();
-				}
+				// thumbnails only: darker and further away, so the directions are easy to see
+				var t = clone(p.s);
+				t.transparency = 25;
+				t.distance = p.s.distance * 1.6;
+				drawSample(c, t, 14);
 			}).observe(c);
+		});
+		$("noshadow").addEventListener("click", function () {
+			markActive($("noshadow"));
+			run(removeShadow);
 		});
 	}
 

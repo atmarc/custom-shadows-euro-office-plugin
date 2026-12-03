@@ -29,6 +29,10 @@
 		border-radius: 2px; background: var(--bg); color: var(--fg); font: inherit; }
 	.row input[type=color] { width: 46px; height: 22px; padding: 0 2px; border: 1px solid var(--border);
 		border-radius: 2px; background: var(--bg); }
+	#noshadow { width: 100%; height: 26px; margin-top: 6px; border: 1px solid var(--border); border-radius: 3px;
+		background: var(--btn); color: var(--fg); font: inherit; cursor: pointer; }
+	#noshadow:hover { border-color: var(--primary); }
+	#noshadow.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
 	.presets button.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
 	.presets button:disabled { cursor: progress; }
 	details { margin-top: 14px; }
@@ -43,6 +47,7 @@
 <body>
 	<h2>Presets</h2>
 	<div class="presets" id="presets"></div>
+	<button id="noshadow">No shadow</button>
 
 	<details id="advanced">
 		<summary>Advanced settings</summary>

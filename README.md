@@ -8,7 +8,7 @@ The editor's built-in shadows ignore blur and are drawn as a hard copy of the sh
 
 The **Soft Shadow** panel opens in the right sidebar with every presentation (or via **Plugins → Soft Shadow**).
 
-- **Presets**: select an element on the slide and click a preset to apply it. **No shadow** (the crossed-out preset) removes it.
+- **Presets**: nine directions, laid out like PowerPoint's outer-shadow gallery (the middle one shadows all sides). Select an element on the slide and click a preset to apply it. **No shadow** removes it.
 - **Advanced settings**: color, transparency, size, blur, angle and distance. Changes apply to the selected element when you release a control.
 
 After resizing an element, click its preset again to refresh the shadow. In PowerPoint the shadow appears as a picture, not an editable shadow effect.
