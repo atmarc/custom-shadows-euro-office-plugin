@@ -24,6 +24,8 @@ if [ "$1" != "--no-autostart" ]; then
 	mkdir -p "$AUTOSTART"
 	cp -r "$HERE/autostart"/. "$AUTOSTART"/
 	cp "$HERE/src/plugins.js" "$AUTOSTART"/
+	mkdir -p "$AUTOSTART/resources"
+	cp "$HERE/src/resources/icon.png" "$HERE/src/resources/icon@2x.png" "$AUTOSTART/resources"/
 	echo "Installed autostart to $AUTOSTART"
 fi
 echo "Restart Euro-Office."

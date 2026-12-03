@@ -13,21 +13,25 @@ The **Soft Shadow** panel opens in the right sidebar with every presentation (or
 
 After resizing an element, click its preset again to refresh the shadow. In PowerPoint the shadow appears as a picture, not an editable shadow effect.
 
-## Install (Linux desktop editors)
+## Install
 
-```sh
-git clone https://github.com/atmarc/custom-shadows-euro-office-plugin.git
-cd custom-shadows-euro-office-plugin
-./install.sh                  # or: ./install.sh --no-autostart  (don't open the panel automatically)
-```
+1. Download `softshadow.plugin` from the [latest release](https://github.com/atmarc/custom-shadows-euro-office-plugin/releases/latest).
+2. In Euro-Office, open a presentation and go to **Plugins → Plugin Manager → Install plugin manually**, then pick the file.
+3. Optional: to have the panel open by itself with every presentation, install `softshadow-autostart.plugin` the same way.
 
-Restart Euro-Office afterwards. To remove it: `./install.sh --uninstall`.
-
-The install has two parts: the panel itself (`src/`) and a small hidden plugin (`autostart/`) that opens the panel when a presentation opens.
-
-On other platforms (untested): zip the contents of `src/`, rename the file to `softshadow.plugin`, and add it through the editor's Plugin Manager.
+To remove it, use **Remove** on the plugin (and the autostart helper) in the Plugin Manager.
 
 Tested with Euro-Office Desktop Editors 9.3.8. The plugin uses some editor internals that the official plugin API does not expose, so a future editor version may need an update.
+
+## Development
+
+```sh
+./install.sh            # copy the working tree straight into the editor's plugin folder (Linux)
+./install.sh --uninstall
+./build.sh              # build dist/softshadow.plugin and dist/softshadow-autostart.plugin
+```
+
+Restart Euro-Office after `install.sh`. To publish a release, run `./build.sh` and attach both files in `dist/` to a GitHub release.
 
 ## License
 
