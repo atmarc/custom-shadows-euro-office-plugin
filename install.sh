@@ -1,14 +1,29 @@
 #!/bin/sh
 # Installs the Soft Shadow plugin into the Euro-Office desktop editors (Linux).
-# Restart Euro-Office afterwards. Run with --uninstall to remove it.
+#   ./install.sh                 install (panel opens automatically with each presentation)
+#   ./install.sh --no-autostart  install without opening the panel automatically
+#   ./install.sh --uninstall     remove everything
+# Restart Euro-Office afterwards.
 set -e
-DEST="$HOME/.local/share/euro-office/desktopeditors/sdkjs-plugins/{F437B839-6A2F-4E7B-97B2-3D9CD00FDB2A}"
+PLUGINS="$HOME/.local/share/euro-office/desktopeditors/sdkjs-plugins"
+PANEL="$PLUGINS/{F437B839-6A2F-4E7B-97B2-3D9CD00FDB2A}"
+AUTOSTART="$PLUGINS/{7B237895-307C-49D2-983E-C2F27B66B229}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+rm -rf "$PANEL" "$AUTOSTART"
 if [ "$1" = "--uninstall" ]; then
-	rm -rf "$DEST" && echo "Removed $DEST"
+	echo "Removed Soft Shadow — restart Euro-Office."
 	exit 0
 fi
-SRC="$(cd "$(dirname "$0")" && pwd)/src"
-rm -rf "$DEST"
-mkdir -p "$DEST"
-cp -r "$SRC"/. "$DEST"/
-echo "Installed to $DEST — restart Euro-Office."
+
+mkdir -p "$PANEL"
+cp -r "$HERE/src"/. "$PANEL"/
+echo "Installed panel to $PANEL"
+
+if [ "$1" != "--no-autostart" ]; then
+	mkdir -p "$AUTOSTART"
+	cp -r "$HERE/autostart"/. "$AUTOSTART"/
+	cp "$HERE/src/plugins.js" "$AUTOSTART"/
+	echo "Installed autostart to $AUTOSTART"
+fi
+echo "Restart Euro-Office."

@@ -1,0 +1,21 @@
+{
+	"name": "Soft Shadow (open at startup)",
+	"guid": "asc.{7B237895-307C-49D2-983E-C2F27B66B229}",
+	"version": "0.1.0",
+	"variations": [
+		{
+			"description": "Opens the Soft Shadow panel in the right sidebar when a presentation is opened.",
+			"url": "index.html",
+			"icons": [],
+			"isViewer": false,
+			"EditorsSupport": [ "slide" ],
+			"type": "system",
+			"isVisual": false,
+			"isModal": false,
+			"isInsideMode": false,
+			"initDataType": "none",
+			"initData": "",
+			"buttons": []
+		}
+	]
+}

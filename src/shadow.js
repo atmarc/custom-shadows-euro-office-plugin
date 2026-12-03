@@ -106,8 +106,8 @@
 		// card takes about half the box, whichever side is tighter
 		var ppm = Math.min((canvas.width * 0.5) / cardMm, (canvas.height * 0.55) / (cardMm * 0.62));
 		var rect = { w: cardMm, h: cardMm * 0.62 };
-		rect.x = (canvas.width / ppm - rect.w) / 2 - 2;
-		rect.y = (canvas.height / ppm - rect.h) / 2 - 2;
+		rect.x = (canvas.width / ppm - rect.w) / 2;
+		rect.y = (canvas.height / ppm - rect.h) / 2;
 		var card = sampleCard(Math.round(rect.w * ppm), Math.round(rect.h * ppm));
 		if (s) {
 			var sh = renderShadow(card, rect, s, ppm);
@@ -202,6 +202,9 @@
 
 	function cmdApply() {
 		var PREFIX = "SoftShadow#";
+		// The editor reopens the last settings tab the user clicked (e.g. Image) whenever the
+		// selection changes, even over a plugin panel. Forget it so our panel stays in front.
+		try { var rmc = PE.getController("RightMenu"); rmc._priorityArr.length = 0; rmc._lastVisibleSettings = undefined; } catch (e) {}
 		var res = { done: 0, loose: 0, errors: [] };
 		var aSlide = Api.GetPresentation().GetCurrentSlide();
 		var slide = aSlide.Slide;
@@ -260,6 +263,11 @@
 		return res;
 	}
 
+	function cmdKeepPanel() {
+		try { var rmc = PE.getController("RightMenu"); rmc._priorityArr.length = 0; rmc._lastVisibleSettings = undefined; } catch (e) {}
+		return true;
+	}
+
 	// ------------------------------------------------------------------ plugin plumbing
 
 	function call(fn, isCalc) {
@@ -298,13 +306,25 @@
 			status(e.message || String(e), true);
 		}).then(function () {
 			setBusy(false);
+			keepPanelVisible();
 			if (pending) { var next = pending; pending = null; run(next); }
+		});
+	}
+
+	// Changing the shadow changes the selection, and the editor then switches the right
+	// sidebar to the element's own settings tab. Bring this panel back afterwards (the
+	// editor's sidebar update arrives asynchronously, hence the second attempt).
+	function keepPanelVisible() {
+		[50, 400].forEach(function (ms) {
+			setTimeout(function () {
+				window.Asc.plugin.executeMethod("ActivateWindow", [window.Asc.plugin.guid]);
+			}, ms);
 		});
 	}
 
 	function apply() {
 		var s = clone(settings);
-		status("Applying shadow…");
+		status("");
 		return inspect(false).then(function (items) {
 			return Promise.all(items.map(function (it) {
 				return loadImage(it.png).then(function (img) {
@@ -321,9 +341,9 @@
 			return call(cmdApply, true);
 		}).then(function (r) {
 			if (!r) throw new Error("The editor did not answer.");
-			var msg = "Shadow applied to " + r.done + (r.done === 1 ? " element." : " elements.");
-			if (r.loose) msg += " " + r.loose + " could not be grouped (e.g. placeholders): move them together with their shadow.";
-			if (r.errors.length) msg += " Skipped: " + r.errors.join(", ") + ".";
+			var msg = "";
+			if (r.loose) msg += r.loose + " element(s) could not be grouped with the shadow (e.g. placeholders): move them together. ";
+			if (r.errors.length) msg += "Skipped: " + r.errors.join(", ") + ".";
 			status(msg, r.done === 0);
 		});
 	}
@@ -335,7 +355,7 @@
 			window.Asc.scope = { items: withShadow.map(function (it) { return { id: it.id }; }), removeOnly: true };
 			return call(cmdApply, true);
 		}).then(function (r) {
-			if (r) status("Removed " + r.done + (r.done === 1 ? " shadow." : " shadows."));
+			status("");
 		});
 	}
 
@@ -351,7 +371,7 @@
 		redraw();
 	}
 
-	function redraw() { drawSample($("preview"), settings, 40); }
+	function redraw() {}   // no preview any more; kept as a hook for the settings inputs
 
 	function markActive(btn) {
 		document.querySelectorAll("#presets button").forEach(function (el) { el.classList.toggle("active", el === btn); });
@@ -432,6 +452,7 @@
 			setSettings(DEFAULTS);
 		}
 		applyTheme(window.Asc.plugin.theme);
+		call(cmdKeepPanel, false);
 	};
 
 	window.Asc.plugin.onThemeChanged = function (theme) {

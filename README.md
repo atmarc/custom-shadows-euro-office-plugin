@@ -6,7 +6,7 @@ The editor's built-in shadows ignore blur and are drawn as a hard copy of the sh
 
 ## Usage
 
-Open **Plugins → Soft Shadow**; it docks in the right sidebar.
+The **Soft Shadow** panel opens in the right sidebar with every presentation (or via **Plugins → Soft Shadow**).
 
 - **Presets**: select an element on the slide and click a preset to apply it. **No shadow** (the crossed-out preset) removes it.
 - **Advanced settings**: color, transparency, size, blur, angle and distance. Changes apply to the selected element when you release a control.
@@ -18,10 +18,12 @@ After resizing an element, click its preset again to refresh the shadow. In Powe
 ```sh
 git clone https://github.com/atmarc/custom-shadows-euro-office-plugin.git
 cd custom-shadows-euro-office-plugin
-./install.sh            # copies src/ to ~/.local/share/euro-office/desktopeditors/sdkjs-plugins/
+./install.sh                  # or: ./install.sh --no-autostart  (don't open the panel automatically)
 ```
 
 Restart Euro-Office afterwards. To remove it: `./install.sh --uninstall`.
+
+The install has two parts: the panel itself (`src/`) and a small hidden plugin (`autostart/`) that opens the panel when a presentation opens.
 
 On other platforms (untested): zip the contents of `src/`, rename the file to `softshadow.plugin`, and add it through the editor's Plugin Manager.
 

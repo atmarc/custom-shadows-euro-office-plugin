@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Soft Shadow autostart</title>
+<script src="plugins.js"></script>
+<script>
+	// Hidden "system" plugin: the editor starts it automatically with every presentation.
+	// Its only job is to open the Soft Shadow panel in the right sidebar.
+	window.Asc.plugin.init = function () {
+		window.Asc.scope = { guid: "asc.{F437B839-6A2F-4E7B-97B2-3D9CD00FDB2A}" };
+		window.Asc.plugin.callCommand(function () {
+			var api = editor;   // the editor's own API object
+			var pm = api && api.getPluginsManager && api.getPluginsManager();
+			if (pm && pm.pluginsMap && !pm.pluginsMap[Asc.scope.guid]) return "not installed";
+			api.asc_pluginRun(Asc.scope.guid, 0, "");
+			return "started";
+		}, false, false);
+	};
+	window.Asc.plugin.button = function () {};
+</script>
+</head>
+<body></body>
+</html>
